@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Secret Santa Organizer</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+.form-container {
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+}
+
+button {
+    padding: 10px 20px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+.success {
+    color: green;
+}
+
+.error {
+    color: red;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table, th, td {
+    border: 1px solid #ccc;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+}
+
+#assignments {
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎅 Secret Santa Gift Submission</h1>
+
+<div class="form-container">
+
+    <label>Name</label>
+    <input type="text" id="name">
+
+    <label>Gift / Product</label>
+    <input type="text" id="gift">
+
+    <label>Product Link (Optional)</label>
+    <input type="text" id="link">
+
+    <button onclick="submitWish()">Submit</button>
+
+    <p id="message"></p>
+</div>
+
+<h2>Submitted Entries</h2>
+
+<table>
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Gift</th>
+        <th>Link</th>
+    </tr>
+    </thead>
+    <tbody id="entriesTable"></tbody>
+</table>
+
+<br>
+
+<button onclick="assignSecretSanta()">
+🎁 Assign Secret Santa
+</button>
+
+<div id="assignments"></div>
+
+<script>
+
+let participants = [];
+
+function submitWish() {
+
+    const name = document.getElementById('name').value.trim();
+    const gift = document.getElementById('gift').value.trim();
+    const link = document.getElementById('link').value.trim();
+
+    const msg = document.getElementById('message');
+
+    if (!name || !gift) {
+        msg.className = "error";
+        msg.innerText = "Name and Gift are required";
+        return;
+    }
+
+    const duplicateName = participants.some(
+        p => p.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (duplicateName) {
+        msg.className = "error";
+        msg.innerText =
+            "This name already exists. Please choose another.";
+        return;
+    }
+
+    const duplicateGift = participants.some(
+        p => p.gift.toLowerCase() === gift.toLowerCase()
+    );
+
+    if (duplicateGift) {
+        msg.className = "error";
+        msg.innerText =
+            "This gift has already been selected.";
+        return;
+    }
+
+    participants.push({
+        name,
+        gift,
+        link
+    });
+
+    msg.className = "success";
+    msg.innerText = "Submitted successfully.";
+
+    refreshTable();
+
+    document.getElementById('name').value = '';
+    document.getElementById('gift').value = '';
+    document.getElementById('link').value = '';
+}
+
+function refreshTable() {
+
+    let html = "";
+
+    participants.forEach(p => {
+
+        html += `
+        <tr>
+            <td>${p.name}</td>
+            <td>${p.gift}</td>
+            <td>
+                ${p.link ?
+                    `<a href="${p.link}" target="_blank">View</a>`
+                    :
+                    ''
+                }
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById("entriesTable").innerHTML = html;
+}
+
+function shuffle(array) {
+
+    for (let i = array.length - 1; i > 0; i--) {
+
+        const j =
+            Math.floor(Math.random() * (i + 1));
+
+        [array[i], array[j]] =
+        [array[j], array[i]];
+    }
+
+    return array;
+}
+
+function assignSecretSanta() {
+
+    if (participants.length < 2) {
+
+        alert(
+            "At least 2 participants are required."
+        );
+        return;
+    }
+
+    let receivers;
+
+    do {
+
+        receivers =
+            shuffle([...participants]);
+
+    } while (
+        participants.some(
+            (p, index) =>
+            p.name === receivers[index].name
+        )
+    );
+
+    let html = `
+        <h2>🎅 Assignments</h2>
+        <table>
+            <tr>
+               <th>Buyer</th>
+               <th>Recipient</th>
+               <th>Gift Requested</th>
+            </tr>
+    `;
+
+    for (
+        let i = 0;
+        i < participants.length;
+        i++
+    ) {
+
+        html += `
+        <tr>
+            <td>${participants[i].name}</td>
+            <td>${receivers[i].name}</td>
+            <td>${receivers[i].gift}</td>
+        </tr>`;
+    }
+
+    html += "</table>";
+
+    document.getElementById(
+        "assignments"
+    ).innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
